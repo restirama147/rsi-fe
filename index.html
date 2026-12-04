@@ -84,7 +84,7 @@
 
         <span class="eyebrow">MISI</span>
         <h2 class="h2" style="font-size:28px">Empat Komitmen Kami</h2>
-        <div class="grid">
+        <div class="grid misi-grid">
           <div class="card misi"><b>01</b>
             <p>Memberikan pelayanan kesehatan yang berkualitas dan terjangkau.</p>
           </div>
@@ -174,7 +174,7 @@
           <div class="promo-track" id="promoTrack">
 
             <article class="card promo">
-              <img src="assets/galeri-1.webp" alt="Promo pemeriksaan jantung">
+              <img src="assets/promo1.png" alt="Promo pemeriksaan jantung">
               <div class="promo-info">
                 <h3>Pemeriksaan Jantung</h3>
                 <small>Berlaku sampai 24 Oktober 2026</small>
@@ -182,7 +182,7 @@
             </article>
 
             <article class="card promo">
-              <img src="assets/galeri-2.webp" alt="Promo pemeriksaan gigi">
+              <img src="assets/promo3.png" alt="Promo pemeriksaan gigi">
               <div class="promo-info">
                 <h3>Pemeriksaan Gigi</h3>
                 <small>Berlaku sampai 10 Desember 2026</small>
@@ -190,7 +190,7 @@
             </article>
 
             <article class="card promo">
-              <img src="assets/galeri-3.webp" alt="Promo pemeriksaan mata">
+              <img src="assets/promo2.png" alt="Promo pemeriksaan mata">
               <div class="promo-info">
                 <h3>Pemeriksaan Mata</h3>
                 <small>Berlaku sampai 20 Desember 2026</small>
@@ -198,25 +198,25 @@
             </article>
 
             <article class="card promo">
-              <img src="assets/galeri-1.webp" alt="Promo pemeriksaan jantung">
+              <img src="assets/promo4.jpg" alt="Promo usg">
               <div class="promo-info">
-                <h3>Pemeriksaan Syaraf</h3>
-                <small>Berlaku sampai 24 Oktober 2026</small>
+                <h3>USG 4 Dimensi</h3>
+                <small>Berlaku sampai 24 Januari 2026</small>
               </div>
             </article>
 
             <article class="card promo">
-              <img src="assets/galeri-2.webp" alt="Promo pemeriksaan gigi">
+              <img src="assets/promo5.jpg" alt="Promo cuci darah">
               <div class="promo-info">
-                <h3>Pemeriksaan Kandungan</h3>
-                <small>Berlaku sampai 10 Desember 2026</small>
+                <h3>Layanan Cuci Darah</h3>
+                <small>Berlaku sampai 10 Mei 2026</small>
               </div>
             </article>
 
             <article class="card promo">
-              <img src="assets/galeri-3.webp" alt="Promo pemeriksaan mata">
+              <img src="assets/promo6.jpg" alt="Promo persalinan">
               <div class="promo-info">
-                <h3>Pemeriksaan THT</h3>
+                <h3>Promo Persalinan</h3>
                 <small>Berlaku sampai 20 Desember 2026</small>
               </div>
             </article>
@@ -231,10 +231,27 @@
       <div class="wrap">
         <span class="eyebrow">DOKTER KAMI</span>
         <h2 class="h2">Jadwal Praktik Dokter</h2>
+
         <input class="search" id="q" type="search" placeholder="Cari nama dokter atau spesialis…"
           aria-label="Cari dokter">
-        <div class="docs" id="docs"></div>
-        <p class="empty" id="empty">Dokter tidak ditemukan. Coba kata kunci lain.</p>
+
+        <div class="doctor-slider">
+          <button class="doctor-arrow prev" id="doctorPrev" aria-label="Dokter sebelumnya">
+            &#10094;
+          </button>
+
+          <div class="docs" id="docs"></div>
+
+          <button class="doctor-arrow next" id="doctorNext" aria-label="Dokter berikutnya">
+            &#10095;
+          </button>
+        </div>
+
+        <div class="doctor-detail" id="doctorDetail" hidden></div>
+
+        <p class="empty" id="empty">
+          Dokter tidak ditemukan. Coba kata kunci lain.
+        </p>
       </div>
     </section>
 
@@ -242,11 +259,31 @@
       <div class="wrap">
         <span class="eyebrow">GALERI</span>
         <h2 class="h2">Fasilitas &amp; Suasana RS</h2>
-        <div class="gal">
-          <img src="assets/galeri-1.webp" alt="Lobi RSI Gunungkidul" loading="lazy"><img src="assets/galeri-2.webp"
-            alt="Ruang rawat" loading="lazy"><img src="assets/galeri-3.webp" alt="Ruang rawat dengan tirai"
-            loading="lazy"><img src="assets/galeri-4.webp" alt="Bangsal" loading="lazy"><img src="assets/galeri-5.webp"
-            alt="Tempat tidur pasien" loading="lazy">
+        <div class="gallery-slider">
+          <div class="gallery-track">
+
+            <!-- Grup galeri pertama -->
+            <div class="gallery-group">
+              <img class="gallery-main" src="assets/galeri-1.webp" alt="Lobi RSI Gunungkidul" loading="lazy">
+
+              <div class="gallery-side">
+                <img src="assets/galeri-2.webp" alt="Ruang rawat" loading="lazy">
+                <img src="assets/galeri-3.webp" alt="Ruang rawat" loading="lazy">
+                <img src="assets/galeri-4.webp" alt="Bangsal" loading="lazy">
+                <img src="assets/galeri-5.webp" alt="Tempat tidur pasien" loading="lazy">
+              </div>
+            </div>
+            <div class="gallery-group">
+              <img class="gallery-main" src="assets/galeri-5.webp" alt="Tempat tidur pasien" loading="lazy">
+
+              <div class="gallery-side">
+                <img src="assets/galeri-1.webp" alt="Fasilitas rumah sakit" loading="lazy">
+                <img src="assets/galeri-2.webp" alt="Ruang pelayanan" loading="lazy">
+                <img src="assets/galeri-3.webp" alt="Ruang rumah sakit" loading="lazy">
+                <img src="assets/galeri-4.webp" alt="Fasilitas pasien" loading="lazy">
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -273,39 +310,39 @@
             <div class="partner-item">
               <img src="assets/bpjs-ketenagakerjaan.jpg" alt="BPJS Ketenagakerjaan">
             </div>
-        
+
             <div class="partner-item">
               <img src="assets/bpjs-kesehatan.jpg" alt="BPJS Kesehatan">
             </div>
-        
+
             <div class="partner-item">
               <img src="assets/jasa-raharja.png" alt="Jasa Raharja">
             </div>
-        
+
             <div class="partner-item">
               <img src="assets/kitabisa.png" alt="Kitabisa">
             </div>
-        
+
             <div class="partner-item">
               <img src="assets/taspen.svg" alt="Taspen">
             </div>
-        
+
             <div class="partner-item">
               <img src="assets/admedika.avif" alt="AdMedika">
             </div>
-        
+
             <div class="partner-item">
               <img src="assets/asabri.jpg" alt="ASABRI">
             </div>
-        
+
             <div class="partner-item">
               <img src="assets/baznas.png" alt="BAZNAS">
             </div>
-        
+
             <div class="partner-item">
               <img src="assets/klikdokter.jpg" alt="KlikDokter">
             </div>
-        
+
             <div class="partner-item">
               <img src="assets/bkkbn.jpg" alt="BKKBN">
             </div>
@@ -318,17 +355,95 @@
       <div class="wrap">
         <span class="eyebrow">KONTAK</span>
         <h2 class="h2">Hubungi Kami</h2>
+
         <div class="contact">
-          <div class="map">[Peta: sematkan Google Maps di sini]</div>
-          <div class="card info">
-            <h3>Rumah Sakit Islam Gunungkidul</h3>
-            <p>Jl. Pramuka, RT 04 RW 01, Ngipak, Karangmojo, Gunungkidul, D.I. Yogyakarta</p>
-            <p>Call Center <a href="tel:+622742910151">(0274) 2910151</a><br>WhatsApp <a
-                href="https://wa.me/6287716516595">0877-1651-6595</a><br><a
-                href="mailto:marketing@rsigunungkidul.co.id">marketing@rsigunungkidul.co.id</a></p>
+
+          <!-- Peta -->
+          <div>
+            <div class="responsive-iframe">
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3951.4433572150297!2d110.66865352430887!3d-7.953050979239163!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7bb5f0d9fa368b%3A0xfe27c288f4036aa7!2sRSI%20Gunung%20Kidul!5e0!3m2!1sid!2sid!4v1796348248335!5m2!1sid!2sid"
+                title="Lokasi RSI Gunungkidul" allowfullscreen loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
           </div>
-        </div>
-      </div>
+
+          <!-- Informasi kontak -->
+          <div class="contact-info">
+
+            <!-- Nama rumah sakit -->
+            <div class="contact-header" style="margin-bottom:28px;">
+              <div>
+                <h3 style="margin:0 0 6px; line-height:1.3;">Rumah Sakit Islam Gunungkidul</h3>
+                <p style="margin:0; line-height:1.5;">Cepat, Ramah, Ikhlas, Berkualitas</p>
+              </div>
+            </div>
+
+            <!-- Telepon & WhatsApp -->
+            <div class="contact-row" style="margin-bottom:14px;">
+              <div>
+                <h4 style="margin:0 0 12px;">Kontak</h4>
+                <ul class="contact-list"
+                  style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px;">
+                  <li>
+                    <a href="tel:02742910151" class="contact-link">
+                      <img src="assets/kontak.png" alt="Telepon">
+                      <span>(0274) 2910151</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://wa.me/6287716516599" class="contact-link">
+                      <img src="assets/whatsapp.png" alt="WhatsApp">
+                      <span>0877 165 165 99</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="contact-row" style="margin-bottom:28px;">
+              <a href="mailto:marketing@rsigunungkidul.co.id" class="contact-link">
+                <img src="assets/email.png" alt="Email">
+                <span>marketing@rsigunungkidul.co.id</span>
+              </a>
+            </div>
+
+            <!-- Media sosial -->
+            <div class="contact-social" style="margin:0 0 32px;">
+              <a href="https://www.instagram.com/rsigunungkidul/" target="_blank" rel="noopener noreferrer">
+                <img src="assets/instagram.png" alt="Instagram">
+              </a>
+              <a href="https://www.facebook.com/rsigunungkidul/" target="_blank" rel="noopener noreferrer">
+                <img src="assets/facebook.png" alt="Facebook">
+              </a>
+              <a href="https://www.tiktok.com/@rsi_gunungkidul" target="_blank" rel="noopener noreferrer">
+                <img src="assets/tiktok.png" alt="TikTok">
+              </a>
+              <a href="https://www.youtube.com/@RSIGunungkidul" target="_blank" rel="noopener noreferrer">
+                <img src="assets/youtube.png" alt="YouTube">
+              </a>
+            </div>
+
+            <!-- Layanan (di bawah) -->
+            <div class="contact-row" style="margin-bottom:0;">
+              <div>
+                <h4 style="margin:0 0 12px;">Layanan Kami</h4>
+                <ul style="margin:0; padding-left:24px; line-height:1.5; display:flex; flex-direction:column; gap:6px;">
+                  <li>IGD 24 Jam</li>
+                  <li>Operasi</li>
+                  <li>Poliklinik</li>
+                  <li>Radiologi</li>
+                  <li>Laboratorium</li>
+                  <li>Rawat Inap</li>
+                  <li>Ruang Intensif</li>
+                </ul>
+              </div>
+            </div>
+
+          </div><!-- /.contact-info -->
+        </div><!-- /.contact -->
+      </div><!-- /.wrap -->
     </section>
   </main>
 
