@@ -900,6 +900,7 @@ class APIHandler(SimpleHTTPRequestHandler):
                 )
             elif path == "/api/doctors":
                 doctor = validate_doctor(payload)
+                photo = validate_image_data(payload.get("photo", ""))
                 doctor_id = f"doctor-{uuid.uuid4().hex}"
                 now = utc_now()
                 with database() as connection:
@@ -913,9 +914,9 @@ class APIHandler(SimpleHTTPRequestHandler):
                         """
                         INSERT INTO doctors
                             (id, name, specialty, bio, photo_data_url, is_default, sort_order, created_at, updated_at)
-                        VALUES (?, ?, ?, ?, '', 0, ?, ?, ?)
+                        VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)
                         """,
-                        (doctor_id, doctor["name"], doctor["specialty"], doctor["bio"], sort_order, now, now),
+                        (doctor_id, doctor["name"], doctor["specialty"], doctor["bio"], photo, sort_order, now, now),
                     )
                     connection.execute(
                         "INSERT INTO doctor_schedules (doctor_id, days_json) VALUES (?, ?)",
