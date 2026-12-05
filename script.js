@@ -1,26 +1,31 @@
-// ===== Data dokter: tambah/ubah di sini (nanti diganti data dari API backend) =====
-const days = ["Sen","Sel","Rab","Kam","Jum","Sab"];
-const doctors = [
-  { name:"dr. Zulbahri, Sp.B", spec:"Spesialis Bedah", photo:"assets/dr-zul.png", on:["Sen","Rab","Jum"] },
-  { name:"dr. Ruchanihadi, Sp.PD", spec:"Spesialis Penyakit Dalam", photo:"assets/dr-didik.png", on:["Sel","Kam","Sab"] },
-  { name:"dr. Anik Dwiani, Sp.A", spec:"Spesialis Anak", photo:"assets/dr-anik.png", on:["Sen","Sel","Kam"] },
-  { name:"dr. Nita Tri Kurniati, Sp.OG", spec:"Spesialis Obgyn", photo:"assets/dr-nita.png", on:["Rab","Jum","Sab"] },
-  { name:"dr. Okky Irawan, Sp.THT-BKL", spec:"Spesialis THT", photo:"assets/dr-oki.png", on:[] },  // TODO: isi jadwal hari praktik
-  { name:"dr. Heru Sulistyowati, Sp.A", spec:"Spesialis Anak", photo:"assets/dr-heru.png", on:[] },  // TODO: isi jadwal hari praktik
-  { name:"dr. Nisa Amanita, Sp.PD", spec:"Spesialis Penyakit Dalam", photo:"assets/dr-nisa.png", on:[] },  // TODO: isi jadwal hari praktik
-  { name:"dr. Nor Setiawan, Sp.PD", spec:"Spesialis Penyakit Dalam", photo:"assets/dr-nor.png", on:[] },  // TODO: isi jadwal hari praktik
-  { name:"dr. Ridho Kusuma Wardi, Sp.B", spec:"Spesialis Bedah", photo:"assets/dr-ridho.png", on:[] },  // TODO: isi jadwal hari praktik
-  { name:"dr. Utami Purnomowati, Sp.M", spec:"Spesialis Mata", photo:"assets/dr-tami.png", on:[] },  // TODO: isi jadwal hari praktik
-  { name:"dr. Winarni Risanto, Sp.OG", spec:"Spesialis Obgyn", photo:"assets/dr-win.png", on:[] },  // TODO: isi jadwal hari praktik
-  { name:"dr. Muhammad Faham Sangundo, Sp.U", spec:"Spesialis Urologi", photo:"assets/dr-faham.png", on:[] },  // TODO: isi jadwal hari praktik
-  { name:"dr. Vidya Cahyaningrum, M.Med.Sc., Sp.PK", spec:"Spesialis Patologi Klinis", photo:"assets/dr-vidya.png", on:[] },  // TODO: isi jadwal hari praktik
-  { name:"dr. Dika Rezkiawan, Sp.AN", spec:"Spesialis Anestesi", photo:"assets/dr-dika.png", on:[] },  // TODO: isi jadwal hari praktik
-  { name:"dr. Eny Musarifah, Sp.RAD, M.SC", spec:"Spesialis Radiologi", photo:"assets/dr-eny.png", on:[] },  // TODO: isi jadwal hari praktik
-  { name:"dr. Muhammad Arif Budi Prakoso, MMR., Sp.N", spec:"Spesialis Syaraf", photo:"assets/dr-arif.png", on:[] },  // TODO: isi jadwal hari praktik
-  { name:"dr. Dody Wahyu Lestya Nugraha, Sp.N", spec:"Spesialis Syaraf", photo:"assets/dr-dodi.png", on:[] },  // TODO: isi jadwal hari praktik
-  { name:"dr. Achmad Suparmono, Sp.OG", spec:"Spesialis Obgyn", photo:"assets/dr-achmad.png", on:[] },  // TODO: isi jadwal hari praktik
-  { name:"dr. Eko Darmawan, M.Sc. Sp.PD", spec:"Spesialis Penyakit Dalam", photo:"assets/dr-eko.png", on:[] }  // TODO: isi jadwal hari praktik
-];
+const API_BASE = window.RSI_API_BASE || "/api";
+const FALLBACK_PHOTO = "assets/dokter.png";
+const LOAD_ERROR = "Data belum dapat dimuat. Pastikan server berjalan";
+
+async function getJSON(path) {
+  const response = await fetch(API_BASE + path, { headers: { Accept: "application/json" } });
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  return response.json();
+}
+
+// Semua teks dari database di-escape sebelum masuk innerHTML (cegah XSS)
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+
+function mediaUrl(path) {
+  return API_BASE.replace(/\/api$/, "") + path;
+}
+
+function specLabel(specialty) {
+  return /^spesialis/i.test(specialty) ? specialty : "Spesialis " + specialty;
+}
+
+// ===== Data dokter & jadwal: diambil dari database lewat /api/doctors =====
+let doctors = [];
+const EMPTY_TEXT = "Dokter tidak ditemukan. Coba kata kunci lain.";
 const list = document.getElementById("docs");
 const empty = document.getElementById("empty");
 const detail = document.getElementById("doctorDetail");
@@ -35,15 +40,16 @@ function render(q = "") {
     (d.name + " " + d.spec).toLowerCase().includes(q.toLowerCase())
   );
 
-  list.innerHTML = f.map((d, index) => `
+  list.innerHTML = f.map(d => `
     <button class="card doc" type="button" data-index="${doctors.indexOf(d)}">
-      <img src="${d.photo}" alt="${d.name}" loading="lazy">
-      <h3>${d.name}</h3>
-      <span>${d.spec}</span>
+      <img src="${esc(d.photo)}" alt="${esc(d.name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_PHOTO}'">
+      <h3>${esc(d.name)}</h3>
+      <span>${esc(d.spec)}</span>
       <small class="doctor-hint">Lihat jadwal praktik</small>
     </button>
   `).join("");
 
+  empty.textContent = EMPTY_TEXT;
   empty.style.display = f.length ? "none" : "block";
 
   // Reset posisi slider ketika pencarian berubah
@@ -90,14 +96,14 @@ list.addEventListener("click", e => {
   const doctor = doctors[Number(card.dataset.index)];
   currentDoctor = doctor;
 
-  const practiceDays = days.filter(day => doctor.on.includes(day));
+  const practiceDays = (doctor.schedule || []).filter(day => day.sessions && day.sessions.length);
 
   detail.innerHTML = `
     <div class="doctor-detail-header">
       <div>
         <span class="eyebrow">JADWAL PRAKTIK</span>
-        <h3>${doctor.name}</h3>
-        <p>${doctor.spec}</p>
+        <h3>${esc(doctor.name)}</h3>
+        <p>${esc(doctor.spec)}</p>
       </div>
 
       <button class="doctor-close" type="button" aria-label="Tutup jadwal">
@@ -110,8 +116,8 @@ list.addEventListener("click", e => {
         practiceDays.length
           ? practiceDays.map(day => `
               <div class="schedule-day">
-                <strong>${day}</strong>
-                <span>Hari praktik</span>
+                <strong>${esc(day.day.slice(0, 3))}</strong>
+                <span>${day.sessions.map(x => esc(x.start) + "–" + esc(x.end)).join(", ")}</span>
               </div>
             `).join("")
           : `<p>Jadwal praktik belum tersedia.</p>`
@@ -132,7 +138,28 @@ document.getElementById("q").addEventListener("input", e => {
   render(e.target.value);
 });
 
-render();
+async function loadDoctors() {
+  list.innerHTML = '<p class="data-msg">Memuat data dokter…</p>';
+  empty.style.display = "none";
+  try {
+    const data = await getJSON("/doctors");
+    doctors = data.map(d => ({
+      id: d.id,
+      name: d.name,
+      spec: specLabel(d.specialty),
+      photo: d.photo || FALLBACK_PHOTO,
+      schedule: d.schedule,
+    }));
+    render(document.getElementById("q").value);
+  } catch (error) {
+    console.error("Gagal memuat dokter.", error);
+    list.innerHTML = "";
+    empty.textContent = LOAD_ERROR;
+    empty.style.display = "block";
+  }
+}
+
+loadDoctors();
 
 window.addEventListener("resize", updateDoctorButtons);
 // ===== Slider hero =====
@@ -204,6 +231,94 @@ function moveGallery(direction) {
   });
 }
 
-galleryPrev.addEventListener("click", () => moveGallery(-1));
-galleryNext.addEventListener("click", () => moveGallery(1));
+// Tombol galeri belum ada di index.html; jangan sampai error menghentikan script di bawahnya
+if (galleryPrev && galleryNext && galleryTrack) {
+  galleryPrev.addEventListener("click", () => moveGallery(-1));
+  galleryNext.addEventListener("click", () => moveGallery(1));
+}
 
+// ===== Reels: video diambil dari database lewat /api/reels =====
+async function loadReels() {
+  const box = document.getElementById("reelsList");
+  if (!box) return;
+  try {
+    const reels = await getJSON("/reels");
+    if (!reels.length) {
+      box.innerHTML = '<p class="data-msg">Belum ada reels.</p>';
+      return;
+    }
+    box.innerHTML = reels.slice(0, 8).map(reel => `
+      <div class="reel">
+        <video src="${esc(mediaUrl(reel.videoPath))}" controls playsinline preload="metadata"
+          aria-label="${esc(reel.title)}"></video>
+        <span class="reel-title">${esc(reel.title)}</span>
+      </div>
+    `).join("");
+  } catch (error) {
+    console.error("Gagal memuat reels.", error);
+    box.innerHTML = `<p class="data-msg">${esc(LOAD_ERROR)}</p>`;
+  }
+}
+
+// ===== Artikel: diambil dari database lewat /api/articles =====
+let articles = [];
+const articleList = document.getElementById("articleList");
+const articleDialog = document.getElementById("articleDialog");
+const articleContent = document.getElementById("articleContent");
+
+function formatDate(isoDate) {
+  const date = new Date(isoDate + "T00:00:00");
+  return isNaN(date) ? esc(isoDate) : date.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function excerpt(text, max = 140) {
+  const plain = String(text || "").replace(/\s+/g, " ").trim();
+  return plain.length > max ? plain.slice(0, max).trimEnd() + "…" : plain;
+}
+
+async function loadArticles() {
+  if (!articleList) return;
+  try {
+    articles = await getJSON("/articles");
+    if (!articles.length) {
+      articleList.innerHTML = '<p class="data-msg">Belum ada artikel.</p>';
+      return;
+    }
+    articleList.innerHTML = articles.slice(0, 6).map((a, index) => `
+      <button class="card article" type="button" data-index="${index}">
+        ${a.cover ? `<img src="${esc(a.cover)}" alt="" loading="lazy">` : ""}
+        <div class="article-info">
+          <small>${formatDate(a.date)}</small>
+          <h3>${esc(a.title)}</h3>
+          <p>${esc(excerpt(a.body))}</p>
+          <span class="article-more">Baca selengkapnya</span>
+        </div>
+      </button>
+    `).join("");
+  } catch (error) {
+    console.error("Gagal memuat artikel.", error);
+    articleList.innerHTML = `<p class="data-msg">${esc(LOAD_ERROR)}</p>`;
+  }
+}
+
+if (articleList && articleDialog) {
+  articleList.addEventListener("click", e => {
+    const card = e.target.closest(".article");
+    if (!card) return;
+    const a = articles[Number(card.dataset.index)];
+    if (!a) return;
+    articleContent.innerHTML = `
+      ${a.cover ? `<img class="article-cover" src="${esc(a.cover)}" alt="">` : ""}
+      <small>${formatDate(a.date)}</small>
+      <h3 id="articleDialogTitle">${esc(a.title)}</h3>
+      ${String(a.body || "").split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("")}
+    `;
+    articleDialog.showModal();
+    articleDialog.scrollTop = 0;
+  });
+  document.getElementById("articleClose").addEventListener("click", () => articleDialog.close());
+  articleDialog.addEventListener("click", e => { if (e.target === articleDialog) articleDialog.close(); });
+}
+
+loadReels();
+loadArticles();

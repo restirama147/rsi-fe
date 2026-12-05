@@ -3,6 +3,7 @@ import getpass
 import hashlib
 import hmac
 import json
+import mimetypes
 import os
 import re
 import secrets
@@ -24,12 +25,39 @@ from functools import partial
 
 ROOT = Path(__file__).resolve().parent
 FRONTEND_DIR = ROOT / "backend"
+PUBLIC_DIR = ROOT
+ASSETS_DIR = (ROOT / "assets").resolve()
 SCHEMA_PATH = ROOT / "web-rsi.sql"
-DB_HOST = os.environ.get("RSI_DB_HOST", "localhost")
-DB_PORT = int(os.environ.get("RSI_DB_PORT", "3306"))
-DB_USER = os.environ.get("RSI_DB_USER", "root")
-DB_PASSWORD = os.environ.get("RSI_DB_PASSWORD", "")
-DB_NAME = os.environ.get("RSI_DB_NAME", "web-rsi")
+
+
+def load_env_file(path):
+    """Membaca file .env sederhana (KEY=VALUE). Variabel yang sudah ada di terminal tidak ditimpa."""
+    try:
+        lines = Path(path).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        os.environ.setdefault(key.strip(), value)
+
+
+def env_setting(name, legacy_name, default):
+    """Utamakan RSI_DB_*; bila tidak ada pakai DB_* dari .env."""
+    return os.environ.get(name, os.environ.get(legacy_name, default))
+
+
+load_env_file(ROOT / ".env")
+DB_HOST = env_setting("RSI_DB_HOST", "DB_HOST", "localhost")
+DB_PORT = int(env_setting("RSI_DB_PORT", "DB_PORT", "3306"))
+DB_USER = env_setting("RSI_DB_USER", "DB_USER", "root")
+DB_PASSWORD = env_setting("RSI_DB_PASSWORD", "DB_PASSWORD", "")
+DB_NAME = env_setting("RSI_DB_NAME", "DB_NAME", "web-rsi")
 PORT = int(os.environ.get("RSI_PORT", "8000"))
 MAX_REQUEST_BYTES = 24 * 1024 * 1024
 MAX_VIDEO_BYTES = 16 * 1024 * 1024
@@ -38,6 +66,7 @@ DAY_NAMES = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 TIME_PATTERN = re.compile(r"(?:[01]\d|2[0-3]):[0-5]\d\Z")
 IMAGE_PATTERN = re.compile(r"data:image/(?:jpeg|png|webp);base64,([A-Za-z0-9+/]*={0,2})\Z")
 VIDEO_PATTERN = re.compile(r"data:video/(mp4|webm);base64,([A-Za-z0-9+/]*={0,2})\Z")
+PUBLIC_FILES = {"index.html", "style.css", "script.js"}
 STATIC_FILES = {
     "index.html",
     "login.html",
@@ -605,15 +634,75 @@ class APIHandler(SimpleHTTPRequestHandler):
         self.send_response(204)
         self.end_headers()
 
+    def public_file(self, path):
+        """Mengembalikan file situs publik (index.html, style.css, script.js, assets/*) atau None."""
+        relative = unquote(path.lstrip("/")) or "index.html"
+        if relative in PUBLIC_FILES:
+            target = PUBLIC_DIR / relative
+        elif relative.startswith("assets/"):
+            target = (PUBLIC_DIR / relative).resolve()
+            if ASSETS_DIR not in target.parents:
+                return None
+        else:
+            return None
+        return target if target.is_file() else None
+
+    def send_public_file(self, target, head_only=False):
+        data = target.read_bytes()
+        mime_type = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+        if mime_type.startswith("text/") or mime_type == "application/javascript":
+            mime_type += "; charset=utf-8"
+        is_asset = target.parent == ASSETS_DIR
+        self.send_response(200)
+        self.send_header("Content-Type", mime_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "public, max-age=86400" if is_asset else "no-cache")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        if not head_only:
+            self.wfile.write(data)
+
+    def send_media(self, mime_type, data):
+        """Kirim data biner dengan dukungan HTTP Range (wajib agar video bisa diputar/digeser di Safari & mobile)."""
+        total = len(data)
+        start, end, status = 0, total - 1, 200
+        match = re.fullmatch(r"bytes=(\d*)-(\d*)", (self.headers.get("Range") or "").strip())
+        if match and (match.group(1) or match.group(2)) and total:
+            first, last = match.groups()
+            if first == "":
+                start, end = max(total - int(last), 0), total - 1
+            else:
+                start = int(first)
+                end = min(int(last), total - 1) if last else total - 1
+            if start >= total or start > end:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{total}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            status = 206
+        self.send_response(status)
+        self.send_header("Content-Type", mime_type)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(end - start + 1))
+        if status == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{total}")
+        self.send_header("Cache-Control", "private, max-age=3600")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        if self.command != "HEAD":
+            try:
+                self.wfile.write(data[start:end + 1])
+            except (BrokenPipeError, ConnectionResetError):
+                pass  # browser membatalkan permintaan video; wajar saat pengguna menggeser video
+
     def do_GET(self):
         path = urlsplit(self.path).path
-        if path == "/":
-            self.send_response(302)
-            self.send_header("Location", "/login.html")
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            return
         if not path.startswith("/api/"):
+            target = self.public_file(path)
+            if target is not None:
+                self.send_public_file(target)
+                return
             self.serve_static(path)
             return
 
@@ -628,13 +717,7 @@ class APIHandler(SimpleHTTPRequestHandler):
                 if reel is None:
                     self.respond_json(404, {"error": "Reels tidak ditemukan."})
                     return
-                self.send_response(200)
-                self.send_header("Content-Type", reel["mime_type"])
-                self.send_header("Content-Length", str(len(reel["video_data"])))
-                self.send_header("Cache-Control", "private, max-age=3600")
-                self.send_header("X-Content-Type-Options", "nosniff")
-                self.end_headers()
-                self.wfile.write(reel["video_data"])
+                self.send_media(reel["mime_type"], reel["video_data"])
                 return
             if len(segments) == 4 and segments[:2] == ["api", "promos"] and segments[3] == "banner":
                 with database() as connection:
@@ -1052,12 +1135,11 @@ class APIHandler(SimpleHTTPRequestHandler):
 
     def do_HEAD(self):
         path = urlsplit(self.path).path
-        if path == "/":
-            self.send_response(302)
-            self.send_header("Location", "/login.html")
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            return
+        if not path.startswith("/api/"):
+            target = self.public_file(path)
+            if target is not None:
+                self.send_public_file(target, head_only=True)
+                return
         requested = unquote(path.lstrip("/")) or "login.html"
         if path.startswith("/api/") or requested not in STATIC_FILES:
             self.send_error(404, "File tidak ditemukan.")
@@ -1098,8 +1180,10 @@ def main():
     server = ThreadingHTTPServer(
     ("127.0.0.1", PORT),
     partial(APIHandler, directory=str(FRONTEND_DIR)))
-    url = f"http://127.0.0.1:{PORT}/login.html"
-    print(f"RSI admin server berjalan di http://127.0.0.1:{PORT}")
+    url = f"http://127.0.0.1:{PORT}/"
+    print(f"Situs publik : http://127.0.0.1:{PORT}/")
+    print(f"Admin (login): http://127.0.0.1:{PORT}/login.html")
+    print(f"RSI server berjalan di port {PORT}")
     print(f"Database MySQL: {DB_NAME} di {DB_HOST}:{DB_PORT}")
     webbrowser.open(url)
     try:
@@ -1108,7 +1192,6 @@ def main():
         print("\nServer dihentikan.")
     finally:
         server.server_close()
-
 
 if __name__ == "__main__":
     main()

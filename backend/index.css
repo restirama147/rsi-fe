@@ -471,45 +471,6 @@
   line-height: 1.2;
 }
 
-.article-create-content h1 {
-  margin-bottom: 5px;
-  font-size: clamp(23px, 3vw, 30px);
-}
-
-.article-page .dashboard-layout {
-  grid-template-columns: 196px minmax(0, 1fr);
-}
-
-.promo-page .dashboard-layout {
-  grid-template-columns: 196px minmax(0, 1fr);
-}
-
-@media (min-width: 901px) {
-  .article-page .dashboard-brand {
-    height: 80px;
-  }
-
-  .article-page .dashboard-nav {
-    gap: 7px;
-  }
-
-  .article-page .dashboard-nav-link {
-    min-height: 44px;
-  }
-}
-
-.article-page .article-create-content {
-  padding: 30px 22px 20px 30px;
-}
-
-.promo-page .promo-create-content {
-  padding: 30px 35px 20px 30px;
-}
-
-.promo-create-content h1 {
-  margin-bottom: 19px;
-}
-
 .promo-create-card {
   box-sizing: border-box;
   min-height: 322px;
@@ -1262,14 +1223,6 @@
     grid-template-columns: 68px minmax(0, 1fr);
   }
 
-  .article-page .dashboard-layout {
-    grid-template-columns: 68px minmax(0, 1fr);
-  }
-
-  .promo-page .dashboard-layout {
-    grid-template-columns: clamp(151px, 20vw, 196px) minmax(0, 1fr);
-  }
-
   .dashboard-brand {
     height: 68px;
     padding: 0 8px;
@@ -1291,28 +1244,6 @@
     display: none;
   }
 
-  .reels-page .dashboard-layout {
-    grid-template-columns: clamp(151px, 20vw, 196px) minmax(0, 1fr);
-  }
-
-  .reels-page .dashboard-nav-link {
-    justify-content: flex-start;
-    padding: 0 20px;
-  }
-
-  .reels-page .dashboard-nav-link span {
-    display: inline;
-  }
-
-  .promo-page .dashboard-nav-link {
-    justify-content: flex-start;
-    padding: 0 20px;
-  }
-
-  .promo-page .dashboard-nav-link span {
-    display: inline;
-  }
-
   .dashboard-account {
     flex-direction: column;
     padding: 0 8px 24px;
@@ -1320,26 +1251,6 @@
 
   .dashboard-content {
     padding: 22px 18px 28px;
-  }
-
-  .article-page .article-create-content {
-    padding: 22px 18px 28px;
-  }
-
-  .reels-page .article-create-content {
-    padding: 30px 35px 20px 23px;
-  }
-
-  .reels-page .article-create-content h1 {
-    margin-bottom: 24px;
-  }
-
-  .promo-page .promo-create-content {
-    padding: 30px 45px 20px 25px;
-  }
-
-  .promo-create-content h1 {
-    margin-bottom: 19px;
   }
 
   .dashboard-stats {
@@ -1367,50 +1278,13 @@
     grid-template-columns: 56px minmax(0, 1fr);
   }
 
-  .article-page .dashboard-layout {
-    grid-template-columns: 56px minmax(0, 1fr);
-  }
-
-  .promo-page .dashboard-layout {
-    grid-template-columns: 56px minmax(0, 1fr);
-  }
-
-  .reels-page .dashboard-nav-link span,
-  .promo-page .dashboard-nav-link span {
-    display: none;
-  }
-
   .dashboard-content {
-    padding: 18px 12px 24px;
-  }
-
-  .article-page .article-create-content {
-    padding: 18px 12px 24px;
-  }
-
-  .reels-page .article-create-content {
-    padding: 18px 12px 24px;
-  }
-
-  .promo-page .promo-create-content {
     padding: 18px 12px 24px;
   }
 
   .dashboard-content h1 {
     margin-bottom: 24px;
     font-size: 23px;
-  }
-
-  .article-create-content h1 {
-    margin-bottom: 12px;
-  }
-
-  .reels-page .article-create-content h1 {
-    margin-bottom: 12px;
-  }
-
-  .promo-create-content h1 {
-    margin-bottom: 12px;
   }
 
   .article-create-card {
@@ -1990,6 +1864,24 @@
   margin-top: 18px;
 }
 
+.doctor-add-photo {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  color: #0c6d66;
+  font-size: 12px;
+}
+
+.doctor-add-photo .doctor-form-avatar {
+  justify-self: start;
+  margin: 0;
+}
+
+.doctor-add-photo .doctor-photo-button {
+  justify-self: start;
+  margin: 0;
+}
+
 .doctor-add-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2430,32 +2322,45 @@
   }
 }
 
-.dashboard-delete,
-.doctor-delete {
-  align-self: flex-start;
-  margin-top: 8px;
-  padding: 4px 12px;
-  border: 1px solid #c0392b;
-  border-radius: 999px;
-  background: #fff;
-  color: #b3261e;
+/* Tombol Hapus (merah) */
+.dashboard-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: #e44c4c;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+  color: #fff;
   cursor: pointer;
-  font-family: inherit;
+  font: inherit;
   font-size: 12px;
-  font-weight: 600;
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
 }
 
-.doctor-delete {
-  align-self: center;
+.dashboard-delete:hover {
+  background: #c93c3c;
 }
 
-.dashboard-delete:hover,
-.doctor-delete:hover {
-  background: #fdecea;
+.dashboard-delete:active {
+  transform: translateY(1px);
 }
 
-.dashboard-delete:disabled,
-.doctor-delete:disabled {
+.dashboard-delete:focus-visible {
+  outline: 2px solid #e44c4c;
+  outline-offset: 2px;
+}
+
+.dashboard-delete:disabled {
   cursor: wait;
   opacity: 0.6;
+}
+
+/* Khusus kartu reels: beri jarak agar tidak menempel di tepi */
+.dashboard-reel-item .dashboard-delete {
+  margin: 0 12px 12px;
 }

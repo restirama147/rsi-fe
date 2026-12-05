@@ -23,6 +23,7 @@
         <li><a href="#tentang">Tentang Kami</a></li>
         <li><a href="#layanan">Layanan Kami</a></li>
         <li><a href="#dokter">Dokter</a></li>
+        <li><a href="#artikel">Artikel</a></li>
         <li><a href="#galeri">Galeri</a></li>
         <li><a href="#kontak">Kontak</a></li>
       </ul>
@@ -293,11 +294,16 @@
       <div class="wrap">
         <span class="eyebrow">REELS</span>
         <h2 class="h2">Melihat Lebih Dekat RSI Gunungkidul</h2>
-        <div class="reels">
-          <div>Reels 1</div>
-          <div>Reels 2</div>
-          <div>Reels 3</div>
-          <div>Reels 4</div>
+        <div class="reels" id="reelsList" aria-live="polite"><p class="data-msg">Memuat reels…</p></div>
+      </div>
+    </section>
+    
+    <section id="artikel">
+      <div class="wrap">
+        <span class="eyebrow">ARTIKEL</span>
+        <h2 class="h2">Informasi &amp; Edukasi Kesehatan</h2>
+        <div class="articles" id="articleList" aria-live="polite">
+          <p class="data-msg">Memuat artikel…</p>
         </div>
       </div>
     </section>
@@ -450,6 +456,10 @@
 
   <footer class="ft">Rumah Sakit Islam Gunungkidul · 2026</footer>
   <a class="wa" href="https://wa.me/6287716516595" aria-label="Chat WhatsApp">☏</a>
+  <dialog class="article-dialog" id="articleDialog" aria-labelledby="articleDialogTitle">
+    <button class="article-close" type="button" id="articleClose" aria-label="Tutup artikel">&times;</button>
+    <div id="articleContent"></div>
+  </dialog>
   <script src="script.js"></script>
 </body>
 

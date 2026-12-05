@@ -120,6 +120,7 @@
     top: 0;
     z-index: 20;
     background: rgba(255,255,255,.9);
+    -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     box-shadow: 0 1px 0 rgba(15,60,50,.08);
   }
@@ -1034,4 +1035,52 @@
   min-height: 0;
   object-fit: cover;
   border-radius: 20px;
+}
+
+/* =========================================================
+   DATA DINAMIS: pesan status, reels (video), artikel
+   ========================================================= */
+.data-msg { grid-column: 1 / -1; text-align: center; color: var(--mut); padding: 24px; margin: 0; }
+
+.reels .reel { position: relative; overflow: hidden; background: #000; display: block; }
+.reels .reel video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.reels .reel-title {
+  position: absolute; top: 0; left: 0; right: 0;
+  padding: 14px 14px 28px;
+  background: linear-gradient(rgba(0,0,0,.65), transparent);
+  color: #fff; font-size: 14px; font-weight: 700; line-height: 1.3;
+  pointer-events: none;
+}
+
+.articles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+}
+.article {
+  display: flex; flex-direction: column; overflow: hidden;
+  padding: 0; border: 0; text-align: left; cursor: pointer; font: inherit; color: inherit;
+}
+.article img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.article-info { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 8px; }
+.article-info small { color: var(--g); font-size: 13px; font-weight: 600; }
+.article-info h3 { font-size: 18px; color: var(--ink); }
+.article-info p { margin: 0; color: var(--mut); font-size: 14px; }
+.article-more { color: var(--g); font-weight: 700; font-size: 14px; margin-top: 4px; }
+
+.article-dialog {
+  width: min(760px, calc(100% - 32px)); max-height: 88vh;
+  padding: 28px; border: 0; border-radius: 20px; box-shadow: var(--shh);
+  color: var(--ink); overflow-y: auto;
+}
+.article-dialog::backdrop { background: rgba(10, 30, 26, .55); }
+.article-dialog h3 { font-size: 26px; margin: 6px 0 16px; }
+.article-dialog small { color: var(--g); font-weight: 600; }
+.article-dialog p { color: var(--mut); }
+.article-cover { width: 100%; max-height: 360px; object-fit: cover; border-radius: 14px; margin-bottom: 16px; }
+.article-close {
+  position: sticky; top: 0; float: right; z-index: 1;
+  width: 40px; height: 40px; border: 0; border-radius: 50%;
+  background: var(--tint); color: var(--g); font-size: 24px; line-height: 1; cursor: pointer;
 }
